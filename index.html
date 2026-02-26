@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFlow — Personal Productivity</title>
+  <meta name="description" content="FocusFlow helps you manage your daily tasks, set deadlines, and stay productive with a clean, modern interface." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Floating background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- ─── Sidebar ─── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L33 10.5V25.5L18 33L3 25.5V10.5L18 3Z" fill="url(#brandGrad)"/>
+            <path d="M12 18L16 22L24 14" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="3" y1="3" x2="33" y2="33" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a855f7"/>
+                <stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="brand-name">FocusFlow</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Categories</p>
+        <button class="nav-item active" data-category="all" id="cat-all">
+          <span class="nav-icon">🌐</span> All Tasks
+          <span class="nav-badge" id="badge-all">0</span>
+        </button>
+        <button class="nav-item" data-category="work" id="cat-work">
+          <span class="nav-icon">💼</span> Work
+          <span class="nav-badge" id="badge-work">0</span>
+        </button>
+        <button class="nav-item" data-category="study" id="cat-study">
+          <span class="nav-icon">📚</span> Study
+          <span class="nav-badge" id="badge-study">0</span>
+        </button>
+        <button class="nav-item" data-category="personal" id="cat-personal">
+          <span class="nav-icon">🏠</span> Personal
+          <span class="nav-badge" id="badge-personal">0</span>
+        </button>
+        <button class="nav-item" data-category="health" id="cat-health">
+          <span class="nav-icon">💪</span> Health
+          <span class="nav-badge" id="badge-health">0</span>
+        </button>
+      </nav>
+
+      <!-- Pomodoro Timer -->
+      <div class="pomodoro-card">
+        <div class="pomodoro-header">
+          <span class="pomodoro-icon">🍅</span>
+          <span class="pomodoro-title">Pomodoro</span>
+          <span class="pomodoro-mode-label" id="pomo-mode-label">Focus</span>
+        </div>
+        <div class="pomodoro-display">
+          <span id="pomo-time">25:00</span>
+        </div>
+        <div class="pomodoro-controls">
+          <button class="pomo-btn" id="pomo-start" title="Start/Pause">▶</button>
+          <button class="pomo-btn" id="pomo-reset" title="Reset">↺</button>
+          <button class="pomo-btn pomo-skip" id="pomo-skip" title="Skip to break">⏭</button>
+        </div>
+        <div class="pomo-sessions">
+          <span id="pomo-session-count">0</span> sessions today
+        </div>
+      </div>
+
+      <!-- Quote card -->
+      <div class="quote-card" id="quote-card">
+        <p class="quote-text" id="quote-text">"Loading inspiration..."</p>
+        <p class="quote-author" id="quote-author">— FocusFlow</p>
+        <button class="quote-refresh" id="quote-refresh" title="New quote">↻</button>
+      </div>
+    </aside>
+
+    <!-- ─── Main Content ─── -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="app-header">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle sidebar">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="header-title">
+          <h1 id="page-title">All Tasks</h1>
+          <p class="header-date" id="header-date"></p>
+        </div>
+        <div class="header-actions">
+          <button class="filter-btn" id="filter-toggle" title="Filter tasks">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+            <span>Filter</span>
+          </button>
+          <button id="theme-toggle" class="theme-btn" title="Toggle theme" aria-label="Toggle dark/light mode">
+            <span class="theme-icon-sun">☀️</span>
+            <span class="theme-icon-moon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar" id="filter-bar">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="pending">Pending</button>
+        <button class="filter-chip" data-filter="completed">Completed</button>
+        <div class="sort-group">
+          <label>Sort by:</label>
+          <select id="sort-select">
+            <option value="created">Date Created</option>
+            <option value="deadline">Deadline</option>
+            <option value="priority">Priority</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <section class="progress-section">
+        <div class="progress-stats">
+          <div class="stat-card">
+            <span class="stat-num" id="stat-total">0</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="stat-done">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="stat-pending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat-card progress-card-wide">
+            <div class="progress-bar-container">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+                <div class="progress-bar-glow" id="progress-glow"></div>
+              </div>
+              <span class="progress-pct" id="progress-pct">0%</span>
+            </div>
+            <span class="stat-label">Completion Rate</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Task Form -->
+      <section class="add-task-section">
+        <div class="add-task-card" id="add-task-card">
+          <div class="add-task-toggle" id="add-task-toggle">
+            <span class="plus-icon">+</span>
+            <span>Add New Task</span>
+          </div>
+          <form class="task-form" id="task-form" novalidate>
+            <div class="form-row">
+              <input type="text" id="task-title" class="form-input" placeholder="Task title..." maxlength="100" required />
+              <select id="task-category" class="form-select">
+                <option value="work">💼 Work</option>
+                <option value="study">📚 Study</option>
+                <option value="personal">🏠 Personal</option>
+                <option value="health">💪 Health</option>
+              </select>
+              <select id="task-priority" class="form-select">
+                <option value="medium">🟡 Medium</option>
+                <option value="high">🔴 High</option>
+                <option value="low">🟢 Low</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <input type="text" id="task-desc" class="form-input" placeholder="Description (optional)..." maxlength="200" />
+              <input type="datetime-local" id="task-deadline" class="form-input" />
+              <button type="submit" class="btn-add" id="btn-add">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Task
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Task List -->
+      <section class="task-list-section">
+        <div class="task-list" id="task-list">
+          <!-- Tasks injected here by JS -->
+        </div>
+        <!-- Empty state -->
+        <div class="empty-state" id="empty-state" style="display:none">
+          <div class="empty-illustration">
+            <svg viewBox="0 0 120 120" width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="50" fill="url(#emptyGrad)" opacity="0.15"/>
+              <rect x="35" y="40" width="50" height="6" rx="3" fill="url(#emptyGrad)" opacity="0.4"/>
+              <rect x="35" y="54" width="38" height="6" rx="3" fill="url(#emptyGrad)" opacity="0.3"/>
+              <rect x="35" y="68" width="44" height="6" rx="3" fill="url(#emptyGrad)" opacity="0.2"/>
+              <circle cx="75" cy="78" r="16" fill="url(#emptyGrad)"/>
+              <path d="M68 78L73 83L82 74" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="emptyGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#a855f7"/><stop offset="1" stop-color="#3b82f6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h3>All clear here!</h3>
+          <p>No tasks found. Add a new task to get started.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="edit-modal" style="display:none" role="dialog" aria-modal="true" aria-label="Edit Task">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Edit Task</h2>
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form class="task-form" id="edit-form" novalidate>
+        <input type="hidden" id="edit-task-id" />
+        <div class="form-row">
+          <input type="text" id="edit-title" class="form-input" placeholder="Task title..." maxlength="100" required />
+          <select id="edit-category" class="form-select">
+            <option value="work">💼 Work</option>
+            <option value="study">📚 Study</option>
+            <option value="personal">🏠 Personal</option>
+            <option value="health">💪 Health</option>
+          </select>
+          <select id="edit-priority" class="form-select">
+            <option value="medium">🟡 Medium</option>
+            <option value="high">🔴 High</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input type="text" id="edit-desc" class="form-input" placeholder="Description (optional)..." maxlength="200"/>
+          <input type="datetime-local" id="edit-deadline" class="form-input"/>
+          <button type="submit" class="btn-add">✓ Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
