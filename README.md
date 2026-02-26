@@ -40,12 +40,6 @@
 
 ---
 
-## 🖼️ Screenshots
-
-> *(Add screenshots after deploying)*
-
----
-
 ## 🛠️ Tech Stack
 
 - **HTML5** — Semantic markup
@@ -67,33 +61,6 @@ productivity app/
 
 ---
 
-## 🏃 Running Locally
-
-1. Clone or download the repository
-2. Open `index.html` directly in any modern browser
-3. *No build step or server required!*
-
----
-
-## 📦 Deployment
-
-### GitHub Pages
-```bash
-git init
-git add .
-git commit -m "Initial commit: FocusFlow productivity app"
-git remote add origin https://github.com/YOUR_USERNAME/focusflow.git
-git push -u origin main
-# Enable GitHub Pages in repository Settings → Pages → select main branch
-```
-
-### Netlify (Drag & Drop)
-1. Go to [netlify.com](https://netlify.com) and log in
-2. Drag the project folder onto the deploy zone
-3. Done — you get a live URL instantly!
-
----
-
 ## 🎨 Design Highlights
 
 - **Dark-first design** with deep purple/blue gradients
@@ -101,15 +68,3 @@ git push -u origin main
 - **Micro-animations** on every interaction
 - **Responsive** — works seamlessly on mobile and desktop
 - **Accessible** — keyboard navigable with ARIA attributes
-
----
-
-## 📋 Evaluation Coverage
-
-| Criterion | Implementation |
-|---|---|
-| UI/UX | Glassmorphism, gradients, smooth animations, Inter font |
-| Functionality | All 5 core features + 8 advanced/bonus features |
-| Code Quality | Modular JS, CSS custom properties, semantic HTML |
-| Responsiveness | Mobile-first with CSS Grid breakpoints |
-| Creativity | Confetti, Pomodoro, quotes API, drag & drop, countdowns |
