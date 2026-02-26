@@ -6,8 +6,7 @@
 
 ## 🚀 Live Demo
 
-> Deploy to [Netlify](https://netlify.com) or [GitHub Pages](https://pages.github.com) — fully static, no build step needed.
-
+> https://focusflowtasksapp.netlify.app
 ---
 
 ## ✨ Features
